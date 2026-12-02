@@ -1006,3 +1006,93 @@ a.field-value {
     transition-duration: 0.001s !important;
   }
 }
+
+/* ---------- 하단 좌우 화살표 ---------- */
+.stage-nav {
+  position: fixed;
+  z-index: 15;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.stage-nav-btn {
+  pointer-events: auto;
+  height: 56px;
+  min-width: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s, background 0.2s;
+}
+
+.stage-nav-btn:hover:not(:disabled) {
+  background: var(--ink-3);
+}
+
+.stage-nav-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(20, 14, 36, 0.55);
+}
+
+.stage-nav-btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.stage-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stage-nav-label {
+  font-family: var(--font-display);
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+/* 3D 패널이 화살표와 겹치지 않도록 */
+.stage-panel {
+  bottom: 100px;
+}
+
+.flat {
+  padding-bottom: 120px;
+}
+
+@media (max-width: 820px) {
+  .stage-nav {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .stage-nav-btn {
+    height: 48px;
+    min-width: 48px;
+    padding: 0 10px;
+  }
+
+  .stage-nav-label {
+    display: none;
+  }
+
+  .stage-panel {
+    bottom: 76px;
+    max-height: 46vh;
+  }
+
+  .scroll-hint {
+    bottom: 22px;
+  }
+}

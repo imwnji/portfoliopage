@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HUD } from './ui/HUD';
+import { StageNav } from './ui/StageNav';
 import { StartScreen } from './ui/StartScreen';
 import { WorldView } from './ui/WorldView';
 import { FlatView } from './ui/FlatView';
-import { worldStore } from './lib/store';
+import { worldStore, useWorld } from './lib/store';
 import { play, setSoundEnabled } from './lib/sfx';
 import { LAST_STAGE } from './data/stages';
 
@@ -27,6 +28,10 @@ export default function App() {
   const [mode, setMode] = useState(initialMode);
   const [resumeStage, setResumeStage] = useState(0);
   const nav = useRef(() => {});
+  const stage = useWorld((s) => s.stage);
+  // 화살표로 이동 중인 목표 스테이지 (연속 클릭 시 기준점)
+  const [pending, setPending] = useState(null);
+  const current = pending ?? stage;
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -49,6 +54,32 @@ export default function App() {
     });
   }, []);
 
+  // 목표 스테이지에 도착하거나 직접 스크롤/터치하면 목표를 해제
+  useEffect(() => {
+    if (pending === null) return;
+    const clear = () => setPending(null);
+    const unsub = worldStore.subscribe(() => {
+      const s = worldStore.get();
+      if (s.stage === pending && s.arrived) clear();
+    });
+    window.addEventListener('wheel', clear, { passive: true });
+    window.addEventListener('touchstart', clear, { passive: true });
+    window.addEventListener('keydown', clear);
+    return () => {
+      unsub();
+      window.removeEventListener('wheel', clear);
+      window.removeEventListener('touchstart', clear);
+      window.removeEventListener('keydown', clear);
+    };
+  }, [pending]);
+
+  const goTo = (i) => {
+    const target = Math.max(0, Math.min(LAST_STAGE, i));
+    play('click');
+    setPending(target);
+    nav.current(target);
+  };
+
   const handleStart = (withSound) => {
     setSoundEnabled(withSound);
     setSound(withSound);
@@ -65,7 +96,8 @@ export default function App() {
 
   const toggleMode = () => {
     play('click');
-    setResumeStage(worldStore.get().stage);
+    setResumeStage(current);
+    setPending(null);
     setMode((m) => (m === '3d' ? '2d' : '3d'));
   };
 
@@ -81,11 +113,9 @@ export default function App() {
         onToggleSound={toggleSound}
         mode={mode}
         onToggleMode={toggleMode}
-        onJump={(i) => {
-          play('click');
-          nav.current(i);
-        }}
+        onJump={goTo}
       />
+      {started && <StageNav stage={current} onGo={goTo} />}
       {mode === '3d' ? (
         <WorldView key="3d" started={started} initialStage={resumeStage} registerNav={registerNav} />
       ) : (
