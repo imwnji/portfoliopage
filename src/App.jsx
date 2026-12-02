@@ -58,6 +58,8 @@ export default function App() {
   useEffect(() => {
     if (pending === null) return;
     const clear = () => setPending(null);
+    // 이동이 막히거나 끝나지 않아도 실제 위치 기준으로 되돌아오도록
+    const timer = setTimeout(clear, 3000);
     const unsub = worldStore.subscribe(() => {
       const s = worldStore.get();
       if (s.stage === pending && s.arrived) clear();
@@ -66,6 +68,7 @@ export default function App() {
     window.addEventListener('touchstart', clear, { passive: true });
     window.addEventListener('keydown', clear);
     return () => {
+      clearTimeout(timer);
       unsub();
       window.removeEventListener('wheel', clear);
       window.removeEventListener('touchstart', clear);

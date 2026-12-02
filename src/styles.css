@@ -1070,6 +1070,11 @@ a.field-value {
   padding-bottom: 120px;
 }
 
+/* 마지막 섹션도 화면 맨 위까지 스크롤될 수 있도록 높이 확보 */
+.flat-stage:last-child {
+  min-height: calc(100vh - var(--hud-h) - 16px - 120px);
+}
+
 @media (max-width: 820px) {
   .stage-nav {
     left: 16px;

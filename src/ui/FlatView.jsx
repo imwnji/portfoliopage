@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { STAGES } from '../data/stages';
+import { STAGES, LAST_STAGE } from '../data/stages';
 import { worldStore } from '../lib/store';
 import { DialogBox } from './DialogBox';
 import { StageCards, dialogFor } from './StageContent';
@@ -16,19 +16,26 @@ export function FlatView({ initialStage, registerNav }) {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
+      // 현재 스테이지: 화면 위쪽 기준선(HUD 바로 아래)을 지난 마지막 섹션.
+      // 화살표 이동 시 섹션 머리가 놓이는 위치와 같은 기준을 써서 판정이 어긋나지 않게 한다.
+      const update = (self) => {
+        const hud = document.querySelector('.hud')?.offsetHeight || 64;
+        const line = hud + 120;
+        let stage = 0;
+        sections.current.forEach((el, i) => {
+          if (el && el.getBoundingClientRect().top <= line) stage = i;
+        });
+        if (self.progress > 0.995) stage = LAST_STAGE; // 맨 아래에 닿으면 엔딩
+        worldStore.set({ progress: self.progress, stage, arrived: true });
+      };
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
         end: 'bottom bottom',
-        onUpdate: (self) => worldStore.set({ progress: self.progress }),
+        onUpdate: update,
+        onRefresh: update,
       });
-      sections.current.forEach((el, i) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 55%',
-          end: 'bottom 55%',
-          onToggle: (self) => self.isActive && worldStore.set({ stage: i, arrived: true }),
-        });
+      sections.current.forEach((el) => {
         gsap.from(el.querySelectorAll('.reveal'), {
           y: 30,
           opacity: 0,
