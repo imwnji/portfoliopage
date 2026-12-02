@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "name": "",
+    "tagline": ""
+  },
+  "about": {
+    "intro": "",
+    "interests": []
+  },
+  "skills": {
+    "dialog": "",
+    "tools": []
+  },
+  "gallery": {
+    "dialog": "",
+    "maps": []
+  },
+  "quests": {
+    "dialog": "",
+    "logs": []
+  },
+  "ending": {
+    "dialog": "",
+    "contacts": {
+      "email": "",
+      "github": "",
+      "sns": []
+    }
+  }
+}
