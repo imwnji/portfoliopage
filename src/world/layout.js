@@ -47,17 +47,26 @@ export function samplePath(progress, outPos, outTan) {
   if (outTan) SEGMENTS[seg].getTangentAt(walk, outTan);
 }
 
-// 길 위 바닥 타일을 놓을 좌표들 (계단 구간 제외)
-export function pathTiles(spacing = 1.1) {
+// 길 위 바닥 타일 배치.
+// 타일끼리 겹치면 같은 높이의 면이 서로 깜빡이므로(z-fighting)
+// 진행 방향으로 회전시켜 간격(spacing)보다 작게 놓고, 구간 경계 중복도 없앤다.
+export const TILE_SIZE = 1.3;
+
+export function pathTiles(spacing = 1.55) {
   const tiles = [];
   const p = new THREE.Vector3();
+  const t = new THREE.Vector3();
+  let last = null;
   SEGMENTS.forEach((curve) => {
-    const n = Math.ceil(curve.getLength() / spacing);
+    const n = Math.ceil(curve.getLength() / 0.05);
     for (let i = 0; i <= n; i++) {
       curve.getPointAt(i / n, p);
       if (p.y > 0.2 && p.y < 12.8) continue; // 계단 구간
       if (p.distanceTo(STAGE_POINTS[0]) < 4.2) continue; // 로딩 플랫폼 위
-      tiles.push(p.clone());
+      if (last && p.distanceTo(last) < spacing) continue;
+      curve.getTangentAt(i / n, t);
+      last = p.clone();
+      tiles.push({ pos: last, rot: Math.atan2(t.x, t.z) });
     }
   });
   return tiles;

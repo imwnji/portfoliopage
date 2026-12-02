@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Voxels, block } from './Voxels';
-import { STAGE_POINTS, STAIR_START, STAIR_END, STAIR_STEPS, pathTiles } from './layout';
+import { STAGE_POINTS, STAIR_START, STAIR_END, STAIR_STEPS, TILE_SIZE, pathTiles } from './layout';
 
 const C = {
   grass: '#6cc75a',
@@ -57,8 +57,9 @@ function useStaticWorld() {
     const push = (...a) => items.push(...a.flat());
 
     // 길 타일
-    pathTiles().forEach((p, i) =>
-      push(block(p.x, p.y - 0.34, p.z, 1.7, 0.4, 1.7, i % 2 ? C.stone : '#c3c9d3'))
+    // 굽은 길에서 혹시 살짝 겹쳐도 깜빡이지 않도록 높이를 3단계로 엇갈리게 둔다
+    pathTiles().forEach(({ pos, rot }, i) =>
+      push(block(pos.x, pos.y - 0.36 + (i % 3) * 0.02, pos.z, TILE_SIZE, 0.4, TILE_SIZE, i % 2 ? C.stone : '#c3c9d3', rot))
     );
 
     // 1. 스폰 지점 — 마을 광장
@@ -160,7 +161,7 @@ function useStaticWorld() {
       const x = STAIR_START.x + sx * t;
       const z = STAIR_START.z + sz * t;
       stepColor.setHSL(0.58 - t * 0.5, 0.55, 0.62);
-      items.push({ p: [x, (top - 3) / 2, z], s: [3.4, top + 3, depth], c: '#' + stepColor.getHexString(), r: rot });
+      items.push({ p: [x, (top - 3) / 2, z], s: [k % 2 ? 3.4 : 3.46, top + 3, depth], c: '#' + stepColor.getHexString(), r: rot });
       if (k % 3 === 1) {
         const ox = Math.cos(rot) * 2.1;
         const oz = -Math.sin(rot) * 2.1;
