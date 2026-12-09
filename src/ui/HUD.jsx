@@ -30,7 +30,7 @@ export function HUD({ sound, onToggleSound, mode, onToggleMode, onJump }) {
       <div className="hud-center">
         <div className="hud-stage" aria-live="polite">
           <span className="hud-stage-no" style={{ background: st.color }}>
-            STAGE {stage}
+            {String(stage).padStart(2, '0')}
           </span>
           <span className="hud-stage-name">{st.name}</span>
         </div>
@@ -42,7 +42,7 @@ export function HUD({ sound, onToggleSound, mode, onToggleMode, onJump }) {
               className={`hud-node ${i <= stage ? 'done' : ''} ${i === stage ? 'current' : ''}`}
               style={{ left: `${(i / LAST_STAGE) * 100}%`, '--c': s.color }}
               onClick={() => onJump(i)}
-              aria-label={`스테이지 ${i} ${s.name}로 이동`}
+              aria-label={`${s.name} 섹션으로 이동`}
               title={`${i}. ${s.name}`}
             />
           ))}

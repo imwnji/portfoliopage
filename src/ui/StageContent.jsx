@@ -56,7 +56,7 @@ function PlayerCard() {
         <span />
       </div>
       <div className="player-info">
-        <SectionTitle>PLAYER</SectionTitle>
+        <SectionTitle>기본 정보</SectionTitle>
         <Field label="이름" value={name} />
         <Field label="한 줄 소개" value={tagline} />
       </div>
@@ -138,7 +138,7 @@ function Inventory() {
   const cur = all[sel];
   return (
     <div className="card">
-      <SectionTitle count={`${all.length}`}>인벤토리 · 도구와 기술</SectionTitle>
+      <SectionTitle count={`${all.length}`}>도구와 기술</SectionTitle>
       <InventoryGrid
         label="프로젝트에 쓴 기술"
         items={tools}
@@ -182,7 +182,7 @@ function MapGallery() {
 
   return (
     <div className="card">
-      <SectionTitle count={`${maps.length}/${Math.max(3, maps.length)}`}>대표 프로젝트</SectionTitle>
+      <SectionTitle count={`${maps.length}/${Math.max(3, maps.length)}`}>프로젝트 목록</SectionTitle>
       <div className="maps">
         {list.map((m, i) => (
           <article className={`map-card ${m ? '' : 'map-empty'}`} key={i} style={{ '--portal': PORTAL_COLORS[i] }}>
@@ -246,7 +246,7 @@ function QuestLog() {
   return (
     <>
       <div className="card">
-        <SectionTitle count={logs.length}>퀘스트 로그</SectionTitle>
+        <SectionTitle count={logs.length}>수상·활동·학습 이력</SectionTitle>
         <ol className="quests">
           {pad(logs, 3).map((q, i) =>
             q ? (
@@ -285,7 +285,7 @@ function QuestLog() {
       )}
       {nextQuests.length > 0 && (
         <div className="card">
-          <SectionTitle>다음 퀘스트</SectionTitle>
+          <SectionTitle>앞으로의 목표</SectionTitle>
           <ol className="next-quests">
             {nextQuests.map((q, i) => (
               <li key={q.label}>

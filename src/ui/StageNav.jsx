@@ -22,12 +22,12 @@ export function StageNav({ stage, onGo }) {
   const hasNext = next <= LAST_STAGE;
 
   return (
-    <nav className="stage-nav" aria-label="스테이지 이동">
+    <nav className="stage-nav" aria-label="섹션 이동">
       <button
         className="stage-nav-btn prev"
         onClick={() => onGo(prev)}
         disabled={!hasPrev}
-        aria-label={hasPrev ? `이전 스테이지: ${STAGES[prev].name}` : '이전 스테이지 없음'}
+        aria-label={hasPrev ? `이전 섹션: ${STAGES[prev].name}` : '이전 섹션 없음'}
       >
         <Arrow dir="prev" />
         {hasPrev && <span className="stage-nav-label">{STAGES[prev].name}</span>}
@@ -36,7 +36,7 @@ export function StageNav({ stage, onGo }) {
         className="stage-nav-btn next"
         onClick={() => onGo(next)}
         disabled={!hasNext}
-        aria-label={hasNext ? `다음 스테이지: ${STAGES[next].name}` : '다음 스테이지 없음'}
+        aria-label={hasNext ? `다음 섹션: ${STAGES[next].name}` : '다음 섹션 없음'}
       >
         {hasNext && <span className="stage-nav-label">{STAGES[next].name}</span>}
         <Arrow dir="next" />
