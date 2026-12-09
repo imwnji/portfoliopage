@@ -303,13 +303,12 @@ function QuestLog() {
   );
 }
 
-/* 5. 엔딩: 연락처, 깃허브 (SNS는 값이 있을 때만) */
+/* 5. 엔딩: 이메일, 깃허브, 메일 보내기 버튼만 (대화창·제목 없음, SNS는 값이 있을 때만) */
 function Contacts() {
   const { contacts, cta } = content.ending;
   const { email, github, githubLabel, sns } = contacts;
   return (
     <div className="card">
-      <SectionTitle>연락처</SectionTitle>
       <Field label="이메일" value={email} href={email ? `mailto:${email}` : undefined} />
       <Field label="깃허브" value={githubLabel || github} href={github || undefined} />
       {sns.map((s, i) => (

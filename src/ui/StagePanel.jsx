@@ -23,7 +23,7 @@ export function StagePanel({ started }) {
             <p className="stage-panel-theme">{st.theme}</p>
           </div>
         </div>
-        <DialogBox speaker={st.speaker} color={st.color} text={dialogFor(st.id)} active={visible} />
+        {st.speaker && <DialogBox speaker={st.speaker} color={st.color} text={dialogFor(st.id)} active={visible} />}
         <div className="stage-panel-cards">
           <StageCards stage={stage} />
         </div>
