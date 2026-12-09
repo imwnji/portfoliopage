@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Voxels, block } from './Voxels';
+import content from '../data/content.json';
 import { STAGE_POINTS, STAIR_START, STAIR_END, STAIR_STEPS, TILE_SIZE, pathTiles } from './layout';
 
 const C = {
@@ -314,8 +315,9 @@ function Portal({ position, rotation, color, index }) {
 function PortalRing() {
   const [cx, , cz] = STAGE_POINTS[3].toArray();
   const R = 7;
-  return [5, 40, 75, 110].map((deg, i) => {
-    const a = THREE.MathUtils.degToRad(deg);
+  const n = Math.min(4, Math.max(3, content.gallery.maps.length || 4));
+  return Array.from({ length: n }, (_, i) => {
+    const a = THREE.MathUtils.degToRad(5 + (105 / (n - 1)) * i);
     const pos = [cx + Math.sin(a) * R, 0, cz - Math.cos(a) * R];
     return <Portal key={i} index={i} position={pos} rotation={-a} color={PORTAL_COLORS[i]} />;
   });

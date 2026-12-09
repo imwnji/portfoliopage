@@ -1,4 +1,7 @@
 // 2D 모드용 블록 일러스트 (SVG). 3D 월드의 각 스테이지를 평면으로 옮긴 것.
+import content from '../data/content.json';
+
+const PORTALS = ['#8f7bff', '#4cc3ff', '#ff8a4c', '#5ccf6b'].slice(0, Math.min(4, Math.max(3, content.gallery.maps.length || 4)));
 const R = ({ x, y, w, h, c }) => <rect x={x} y={y} width={w} height={h} fill={c} />;
 
 function Sky({ children, top = '#9fdcff', bottom = '#d7f0ff' }) {
@@ -96,8 +99,8 @@ const scenes = [
     <Sky top="#b9b0ff" bottom="#e4e0ff">
       <R x={30} y={112} w={260} h={20} c="#f0d79a" />
       <R x={40} y={108} w={240} h={6} c="#6cc75a" />
-      {['#8f7bff', '#4cc3ff', '#ff8a4c', '#5ccf6b'].map((c, i) => (
-        <g key={c} transform={`translate(${52 + i * 64} 52)`}>
+      {PORTALS.map((c, i) => (
+        <g key={c} transform={`translate(${160 - (PORTALS.length * 64 - 22) / 2 + i * 64} 52)`}>
           <R x={0} y={0} w={8} h={56} c="#7b8494" />
           <R x={34} y={0} w={8} h={56} c="#7b8494" />
           <R x={0} y={-6} w={42} h={8} c="#7b8494" />

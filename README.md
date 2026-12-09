@@ -21,35 +21,22 @@ npm run dev
 
 배포는 Vercel에 저장소를 연결하면 됩니다(Vite 프로젝트 자동 인식, 빌드 명령 `npm run build`, 출력 폴더 `dist`).
 
-## 콘텐츠 채우기
+## 콘텐츠 수정
 
-모든 내용은 `src/data/content.json` 한 곳에서 관리하며, 지금은 비어 있습니다. 비어 있는 칸은 화면에 빈 슬롯으로 표시됩니다.
+모든 내용은 `src/data/content.json` 한 곳에서 관리합니다. 이미지는 `public/images/`에 두고 `/images/파일명`으로 참조합니다. 값이 비어 있는 칸은 화면에 빈 슬롯으로 표시됩니다.
 
-```json
-{
-  "profile": { "name": "이름", "tagline": "한 줄 소개" },
-  "about": { "intro": "자기소개 (대화창에 타자기처럼 출력)", "interests": ["관심 분야", "..."] },
-  "skills": {
-    "dialog": "훈련 교관 대사",
-    "tools": [{ "name": "Roblox Studio", "icon": "/icons/roblox.png", "level": 4, "description": "툴팁" }]
-  },
-  "gallery": {
-    "dialog": "포털 관리인 대사",
-    "maps": [{ "title": "맵 이름", "engine": "Unity", "description": "설명", "image": "/maps/1.jpg", "link": "https://..." }]
-  },
-  "quests": {
-    "dialog": "기록 보관인 대사",
-    "logs": [{ "type": "수상", "title": "제목", "date": "2025.06", "description": "설명" }]
-  },
-  "ending": {
-    "dialog": "마지막 인사",
-    "contacts": { "email": "", "github": "https://github.com/...", "sns": [{ "label": "Instagram", "url": "https://..." }] }
-  }
-}
-```
+| 키 | 스테이지 | 주요 필드 |
+| --- | --- | --- |
+| `profile` | 0. 로딩 | `name`, `tagline`(대화창에도 출력) |
+| `about` | 1. 스폰 지점 | `intro`(대화창), `interests[]` |
+| `skills` | 2. 스킬 트리 | `dialog`, `showLevels`(숙련도 표시 여부), `tools[]`: `name`, `abbr`(아이콘 대신 약자), `icon`, `level`(1~5), `description` |
+| `gallery` | 3. 월드 갤러리 | `dialog`, `maps[]`: `title`, `subtitle`, `engine`, `badge`, `description`, `image`, `imageFit`, `link`(외부 주소 또는 `#id` → 상세 창), `linkLabel`, `detail` |
+| `quests` | 4. 퀘스트 로그 | `dialog`, `logs[]`(`type`: 수상/활동/학습, `title`, `date`, `description`), `workStyle[]`, `nextQuests[]` |
+| `ending` | 5. 엔딩 | `dialog`, `contacts`(`email`, `github`, `githubLabel`, `sns[]`), `cta`(메일 보내기 버튼) |
 
-- `quests.logs[].type`은 `수상` / `활동` / `학습` 중 하나입니다.
-- 이미지·아이콘 파일은 `public/` 폴더에 넣고 `/파일명`으로 참조합니다.
+- 프로젝트 상세 창(`detail`)은 `question`(질문 제목), `blocks[]`(`text` / `image` / `steps`), `cta`(외부 링크 버튼)로 구성됩니다.
+- 3D 포털 개수는 프로젝트 수(3~4개)에 맞춰집니다.
+- 날짜(`date`)나 SNS가 비어 있으면 표시하지 않습니다.
 
 ## 구조
 

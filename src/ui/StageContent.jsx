@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import content from '../data/content.json';
 import { STAGES } from '../data/stages';
+import { ProjectModal } from './ProjectModal';
 
 // 스테이지 대화창에 들어갈 문장 (content.json)
 export function dialogFor(stageId) {
@@ -13,7 +15,9 @@ export function dialogFor(stageId) {
   }
 }
 
-const pad = (arr, n) => [...arr, ...Array(Math.max(0, n - arr.length)).fill(null)];
+// 비어 있을 때만 빈 슬롯으로 채운다
+const pad = (arr, n) => (arr.length ? arr : Array(n).fill(null));
+const isExternal = (url) => /^(https?:|mailto:)/.test(url || '');
 
 function Field({ label, value, href }) {
   return (
@@ -21,7 +25,7 @@ function Field({ label, value, href }) {
       <span className="field-label">{label}</span>
       {value ? (
         href ? (
-          <a className="field-value" href={href} target="_blank" rel="noreferrer">
+          <a className="field-value" href={href} target={isExternal(href) && !href.startsWith('mailto:') ? '_blank' : undefined} rel="noreferrer">
             {value}
           </a>
         ) : (
@@ -60,7 +64,7 @@ function PlayerCard() {
   );
 }
 
-/* 1. 스폰 지점: 자기소개, 관심 분야 */
+/* 1. 스폰 지점: 관심 분야 */
 function Interests() {
   const list = content.about.interests;
   return (
@@ -81,112 +85,205 @@ function Interests() {
   );
 }
 
-/* 2. 스킬 트리: 사용 툴 인벤토리 */
+/* 2. 스킬 트리: 도구와 기술 인벤토리 (칸을 누르면 설명) */
+function Level({ value }) {
+  return (
+    <span className="slot-level" aria-label={`숙련도 ${value}/5`}>
+      {Array.from({ length: 5 }).map((_, k) => (
+        <i key={k} className={k < value ? 'on' : ''} />
+      ))}
+    </span>
+  );
+}
+
 function Inventory() {
-  const tools = content.skills.tools;
+  const { tools, showLevels } = content.skills;
+  const [sel, setSel] = useState(0);
+  const slots = [...tools, ...Array(Math.max(0, 8 - tools.length)).fill(null)];
+  const cur = tools[sel];
   return (
     <div className="card">
-      <SectionTitle count={`${tools.length}/8`}>인벤토리 · 사용 툴</SectionTitle>
-      <div className="inventory">
-        {pad(tools, 8).map((tool, i) =>
+      <SectionTitle count={`${tools.length}/8`}>인벤토리 · 도구와 기술</SectionTitle>
+      <div className="inventory" role="listbox" aria-label="도구와 기술">
+        {slots.map((tool, i) =>
           tool ? (
-            <div className="slot slot-filled" key={i} title={tool.description || tool.name}>
-              {tool.icon ? <img src={tool.icon} alt="" /> : <span className="slot-initial">{tool.name?.[0]}</span>}
+            <button
+              type="button"
+              role="option"
+              aria-selected={sel === i}
+              className={`slot slot-filled ${sel === i ? 'selected' : ''}`}
+              key={i}
+              onClick={() => setSel(i)}
+            >
+              {tool.icon ? <img src={tool.icon} alt="" /> : <span className="slot-initial">{tool.abbr || tool.name?.[0]}</span>}
               <span className="slot-name">{tool.name}</span>
-              {tool.level ? (
-                <span className="slot-level" aria-label={`숙련도 ${tool.level}/5`}>
-                  {Array.from({ length: 5 }).map((_, k) => (
-                    <i key={k} className={k < tool.level ? 'on' : ''} />
-                  ))}
-                </span>
-              ) : null}
-            </div>
+              {showLevels && tool.level ? <Level value={tool.level} /> : null}
+            </button>
           ) : (
             <div className="slot" key={i} aria-label="빈 슬롯" />
           )
         )}
       </div>
+      {cur && (
+        <div className="item-detail" aria-live="polite">
+          <div className="item-detail-head">
+            <span className="item-detail-name">{cur.name}</span>
+            {showLevels && cur.level ? <Level value={cur.level} /> : null}
+          </div>
+          <p>{cur.description}</p>
+        </div>
+      )}
     </div>
   );
 }
 
-/* 3. 월드 갤러리: 대표 제작 맵 3~4개 */
-const PORTAL_COLORS = ['#8f7bff', '#4cc3ff', '#ff8a4c', '#5ccf6b'];
+/* 3. 월드 갤러리: 대표 프로젝트 + 상세 창 */
+export const PORTAL_COLORS = ['#8f7bff', '#4cc3ff', '#ff8a4c', '#5ccf6b'];
+
 function MapGallery() {
   const maps = content.gallery.maps;
-  return (
-    <div className="card">
-      <SectionTitle count={`${maps.length}/4`}>대표 제작 맵</SectionTitle>
-      <div className="maps">
-        {pad(maps, 4)
-          .slice(0, 4)
-          .map((m, i) => (
-            <article className={`map-card ${m ? '' : 'map-empty'}`} key={i} style={{ '--portal': PORTAL_COLORS[i] }}>
-              <div className="map-thumb">
-                {m?.image ? <img src={m.image} alt={m.title} /> : <span className="map-portal-label">PORTAL {i + 1}</span>}
-              </div>
-              <div className="map-body">
-                <Field label="맵 이름" value={m?.title} href={m?.link} />
-                <Field label="엔진" value={m?.engine} />
-                {m?.description && <p className="map-desc">{m.description}</p>}
-              </div>
-            </article>
-          ))}
-      </div>
-    </div>
-  );
-}
+  const [open, setOpen] = useState(null);
+  const list = pad(maps, 3).slice(0, 4);
 
-/* 4. 퀘스트 로그: 수상·활동·학습 이력 */
-const QUEST_TYPES = { 수상: 'award', 활동: 'activity', 학습: 'study' };
-function QuestLog() {
-  const logs = content.quests.logs;
   return (
     <div className="card">
-      <SectionTitle count={logs.length}>퀘스트 로그</SectionTitle>
-      <div className="quest-legend">
-        {Object.entries(QUEST_TYPES).map(([k, v]) => (
-          <span key={k} className={`badge badge-${v}`}>
-            {k}
-          </span>
+      <SectionTitle count={`${maps.length}/${Math.max(3, maps.length)}`}>대표 프로젝트</SectionTitle>
+      <div className="maps">
+        {list.map((m, i) => (
+          <article className={`map-card ${m ? '' : 'map-empty'}`} key={i} style={{ '--portal': PORTAL_COLORS[i] }}>
+            <div className={`map-thumb ${m?.imageFit === 'contain' ? 'fit-contain' : ''}`}>
+              {m?.image ? <img src={m.image} alt="" loading="lazy" /> : <span className="map-portal-label">PORTAL {i + 1}</span>}
+            </div>
+            <div className="map-body">
+              {m ? (
+                <>
+                  <h3 className="map-title">
+                    <span className="map-no">{String(i + 1).padStart(2, '0')}</span> {m.title}
+                  </h3>
+                  <div className="tags">
+                    {m.badge && <span className="tag tag-badge">{m.badge}</span>}
+                    <span className="tag">{m.engine}</span>
+                  </div>
+                  <p className="map-desc">{m.description}</p>
+                  <div className="map-actions">
+                    {isExternal(m.link) ? (
+                      <a className="btn-primary btn-sm" href={m.link} target="_blank" rel="noreferrer">
+                        {m.linkLabel || '열기'} ↗
+                      </a>
+                    ) : (
+                      <a
+                        className="btn-primary btn-sm"
+                        href={m.link || '#'}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setOpen(i);
+                        }}
+                      >
+                        {m.linkLabel || '자세히 보기'}
+                      </a>
+                    )}
+                    {m.detail && isExternal(m.link) && (
+                      <button type="button" className="btn-ghost btn-sm" onClick={() => setOpen(i)}>
+                        자세히 보기
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Field label="프로젝트" value="" />
+                  <Field label="플랫폼·기술" value="" />
+                </>
+              )}
+            </div>
+          </article>
         ))}
       </div>
-      <ol className="quests">
-        {pad(logs, 3).map((q, i) =>
-          q ? (
-            <li className="quest" key={i}>
-              <span className={`badge badge-${QUEST_TYPES[q.type] || 'activity'}`}>{q.type}</span>
-              <div>
-                <div className="quest-title">{q.title}</div>
-                {q.date && <div className="quest-date">{q.date}</div>}
-                {q.description && <div className="quest-desc">{q.description}</div>}
-              </div>
-              <span className="quest-check" aria-label="완료">✓</span>
-            </li>
-          ) : (
-            <li className="quest quest-empty" key={i}>
-              <span className="badge badge-empty">?</span>
-              <span className="field-empty" aria-label="비어 있음" />
-            </li>
-          )
-        )}
-      </ol>
+      {open !== null && maps[open] && <ProjectModal project={maps[open]} color={PORTAL_COLORS[open]} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-/* 5. 엔딩: 연락처, 깃허브, SNS */
+/* 4. 퀘스트 로그: 수상·활동·학습 이력 + 작업 방식 + 다음 퀘스트 */
+const QUEST_TYPES = { 수상: 'award', 활동: 'activity', 학습: 'study' };
+function QuestLog() {
+  const { logs, workStyle = [], nextQuests = [] } = content.quests;
+  return (
+    <>
+      <div className="card">
+        <SectionTitle count={logs.length}>퀘스트 로그</SectionTitle>
+        <ol className="quests">
+          {pad(logs, 3).map((q, i) =>
+            q ? (
+              <li className="quest" key={i}>
+                <span className={`badge badge-${QUEST_TYPES[q.type] || 'activity'}`}>{q.type}</span>
+                <div>
+                  <div className="quest-title">{q.title}</div>
+                  {q.date && <div className="quest-date">{q.date}</div>}
+                  {q.description && <div className="quest-desc">{q.description}</div>}
+                </div>
+                <span className="quest-check" aria-label="완료">
+                  ✓
+                </span>
+              </li>
+            ) : (
+              <li className="quest quest-empty" key={i}>
+                <span className="badge badge-empty">?</span>
+                <span className="field-empty" aria-label="비어 있음" />
+              </li>
+            )
+          )}
+        </ol>
+      </div>
+      {workStyle.length > 0 && (
+        <div className="card">
+          <SectionTitle>나의 작업 방식</SectionTitle>
+          <ul className="traits">
+            {workStyle.map((w) => (
+              <li key={w.label}>
+                <b>{w.label}</b>
+                <p>{w.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {nextQuests.length > 0 && (
+        <div className="card">
+          <SectionTitle>다음 퀘스트</SectionTitle>
+          <ol className="next-quests">
+            {nextQuests.map((q, i) => (
+              <li key={q.label}>
+                <span className="next-no">{i + 1}</span>
+                <div>
+                  <b>{q.label}</b>
+                  <p>{q.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* 5. 엔딩: 연락처, 깃허브 (SNS는 값이 있을 때만) */
 function Contacts() {
-  const { email, github, sns } = content.ending.contacts;
+  const { contacts, cta } = content.ending;
+  const { email, github, githubLabel, sns } = contacts;
   return (
     <div className="card">
       <SectionTitle>연락처</SectionTitle>
       <Field label="이메일" value={email} href={email ? `mailto:${email}` : undefined} />
-      <Field label="깃허브" value={github} href={github || undefined} />
-      {sns.length ? (
-        sns.map((s, i) => <Field key={i} label={s.label || 'SNS'} value={s.url} href={s.url} />)
-      ) : (
-        <Field label="SNS" value="" />
+      <Field label="깃허브" value={githubLabel || github} href={github || undefined} />
+      {sns.map((s, i) => (
+        <Field key={i} label={s.label || 'SNS'} value={s.url} href={s.url} />
+      ))}
+      {cta?.url && (
+        <a className="btn-primary btn-block" href={cta.url}>
+          ✉ {cta.label}
+        </a>
       )}
     </div>
   );
