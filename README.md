@@ -29,7 +29,7 @@ npm run dev
 | --- | --- | --- |
 | `profile` | 0. 로딩 | `name`, `tagline`(대화창에도 출력) |
 | `about` | 1. 스폰 지점 | `intro`(대화창), `interests[]` |
-| `skills` | 2. 스킬 트리 | `dialog`, `showLevels`(숙련도 표시 여부), `tools[]`: `name`, `abbr`(아이콘 대신 약자), `icon`, `level`(1~5), `description` |
+| `skills` | 2. 스킬 트리 | `dialog`, `showLevels`(숙련도 표시 여부), `tools[]`: `name`, `abbr`(아이콘 대신 약자), `icon`, `level`(1~5), `description` / `available[]`: 사용 가능한 도구(같은 필드, 인벤토리 아래 칸에 표시) · 아이콘은 `public/images/icons/` |
 | `gallery` | 3. 월드 갤러리 | `dialog`, `maps[]`: `title`, `subtitle`, `engine`, `badge`, `description`, `image`, `imageFit`, `link`(외부 주소 또는 `#id` → 상세 창), `linkLabel`, `detail` |
 | `quests` | 4. 퀘스트 로그 | `dialog`, `logs[]`(`type`: 수상/활동/학습, `title`, `date`, `description`), `workStyle[]`, `nextQuests[]` |
 | `ending` | 5. 엔딩 | `dialog`, `contacts`(`email`, `github`, `githubLabel`, `sns[]`), `cta`(메일 보내기 버튼) |

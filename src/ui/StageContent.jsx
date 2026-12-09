@@ -96,26 +96,29 @@ function Level({ value }) {
   );
 }
 
-function Inventory() {
-  const { tools, showLevels } = content.skills;
-  const [sel, setSel] = useState(0);
-  const slots = [...tools, ...Array(Math.max(0, 8 - tools.length)).fill(null)];
-  const cur = tools[sel];
+function InventoryGrid({ label, items, min, offset, sel, setSel, showLevels }) {
+  const slots = [...items, ...Array(Math.max(0, min - items.length)).fill(null)];
   return (
-    <div className="card">
-      <SectionTitle count={`${tools.length}/8`}>인벤토리 · 도구와 기술</SectionTitle>
-      <div className="inventory" role="listbox" aria-label="도구와 기술">
+    <>
+      <div className="inventory-label">{label}</div>
+      <div className="inventory" role="listbox" aria-label={label}>
         {slots.map((tool, i) =>
           tool ? (
             <button
               type="button"
               role="option"
-              aria-selected={sel === i}
-              className={`slot slot-filled ${sel === i ? 'selected' : ''}`}
+              aria-selected={sel === offset + i}
+              className={`slot slot-filled ${sel === offset + i ? 'selected' : ''}`}
               key={i}
-              onClick={() => setSel(i)}
+              onClick={() => setSel(offset + i)}
             >
-              {tool.icon ? <img src={tool.icon} alt="" /> : <span className="slot-initial">{tool.abbr || tool.name?.[0]}</span>}
+              {tool.icon ? (
+                <span className="slot-icon">
+                  <img src={tool.icon} alt="" />
+                </span>
+              ) : (
+                <span className="slot-initial">{tool.abbr || tool.name?.[0]}</span>
+              )}
               <span className="slot-name">{tool.name}</span>
               {showLevels && tool.level ? <Level value={tool.level} /> : null}
             </button>
@@ -124,6 +127,38 @@ function Inventory() {
           )
         )}
       </div>
+    </>
+  );
+}
+
+function Inventory() {
+  const { tools, available = [], showLevels } = content.skills;
+  const [sel, setSel] = useState(0);
+  const all = [...tools, ...available];
+  const cur = all[sel];
+  return (
+    <div className="card">
+      <SectionTitle count={`${all.length}`}>인벤토리 · 도구와 기술</SectionTitle>
+      <InventoryGrid
+        label="프로젝트에 쓴 기술"
+        items={tools}
+        min={8}
+        offset={0}
+        sel={sel}
+        setSel={setSel}
+        showLevels={showLevels}
+      />
+      {available.length > 0 && (
+        <InventoryGrid
+          label="사용 가능한 도구"
+          items={available}
+          min={4}
+          offset={tools.length}
+          sel={sel}
+          setSel={setSel}
+          showLevels={showLevels}
+        />
+      )}
       {cur && (
         <div className="item-detail" aria-live="polite">
           <div className="item-detail-head">

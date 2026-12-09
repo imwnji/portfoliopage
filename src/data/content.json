@@ -19,58 +19,84 @@
       {
         "name": "HTML",
         "abbr": "H",
-        "icon": "",
+        "icon": "/images/icons/html.png",
         "level": 3,
         "description": "맛집 지도와 카테고리, 검색 반경 선택 영역을 구성했어요."
       },
       {
         "name": "CSS",
         "abbr": "C",
-        "icon": "",
+        "icon": "/images/icons/css.png",
         "level": 3,
         "description": "지도와 필터가 한눈에 들어오도록 배치와 간격을 조정했어요."
       },
       {
         "name": "JavaScript",
         "abbr": "JS",
-        "icon": "",
+        "icon": "/images/icons/javascript.png",
         "level": 3,
         "description": "음식 종류와 거리를 모두 만족하는 식당만 지도에 표시했어요."
       },
       {
         "name": "Google Maps API",
         "abbr": "G",
-        "icon": "",
+        "icon": "/images/icons/google-maps.png",
         "level": 2,
         "description": "학교를 중심으로 반경을 표시하고, 식당 마커에 상세 정보를 연결했어요."
       },
       {
         "name": "React",
         "abbr": "R",
-        "icon": "",
+        "icon": "/images/icons/react.png",
         "level": 3,
         "description": "서촌 지도 위에 가게 정보와 방문 기록 창, 저널을 띄웠어요."
       },
       {
         "name": "HTML Canvas",
         "abbr": "C",
-        "icon": "",
+        "icon": "/images/icons/canvas.png",
         "level": 3,
         "description": "픽셀 마을을 그리고 지도 이동과 확대, 아바타 움직임을 구현했어요."
       },
       {
         "name": "Three.js",
         "abbr": "T",
-        "icon": "",
+        "icon": "/images/icons/threejs.png",
         "level": 2,
         "description": "서촌의 초기 시안에서 기본 도형을 조합해 입체적인 가게를 만들었어요."
       },
       {
         "name": "GitHub",
         "abbr": "GH",
-        "icon": "",
+        "icon": "/images/icons/github.png",
         "level": 3,
         "description": "팀 프로젝트의 코드 변경 사항을 커밋으로 남겼어요."
+      }
+    ],
+    "available": [
+      {
+        "name": "Figma",
+        "abbr": "F",
+        "icon": "/images/icons/figma.png",
+        "description": "화면 구성과 흐름을 시안으로 먼저 그려 보고 개발에 옮길 수 있어요."
+      },
+      {
+        "name": "Claude Code",
+        "abbr": "CC",
+        "icon": "/images/icons/claude-code.png",
+        "description": "AI 코딩 도구로 코드를 함께 읽고 고치며 구현 속도를 높일 수 있어요."
+      },
+      {
+        "name": "Cursor",
+        "abbr": "Cu",
+        "icon": "/images/icons/cursor.png",
+        "description": "AI 기반 코드 에디터에서 코드를 작성하고 수정할 수 있어요."
+      },
+      {
+        "name": "Roblox Studio",
+        "abbr": "RS",
+        "icon": "/images/icons/roblox-studio.png",
+        "description": "블록과 지형을 배치해 플레이할 수 있는 맵을 만들 수 있어요."
       }
     ]
   },
