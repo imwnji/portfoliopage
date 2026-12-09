@@ -7,7 +7,7 @@ export const STAGES = [
   { id: 'skills', name: '기술 스택', theme: '프로젝트에 쓴 기술과 사용 가능한 도구', speaker: '기술 이야기', color: '#ff8a4c' },
   { id: 'gallery', name: '대표 프로젝트', theme: '서촌 스탬프 투어 · 도마 · 학교 주변 맛집 지도', speaker: '프로젝트 안내', color: '#8f7bff' },
   { id: 'quests', name: '활동 기록', theme: '수상·활동·학습 이력과 앞으로의 목표', speaker: '성장 이야기', color: '#4cc3ff' },
-  { id: 'ending', name: '연락처', theme: '이메일과 깃허브', speaker: '마무리 인사', color: '#ff5f7e' },
+  { id: 'ending', name: '프로필', theme: 'Contact me!', speaker: '끝인사', color: '#ff5f7e' },
 ];
 
 export const LAST_STAGE = STAGES.length - 1;
