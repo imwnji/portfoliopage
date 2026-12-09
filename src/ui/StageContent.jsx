@@ -306,11 +306,14 @@ function QuestLog() {
 /* 5. 엔딩: 이메일, 깃허브, 메일 보내기 버튼만 (대화창·제목 없음, SNS는 값이 있을 때만) */
 function Contacts() {
   const { contacts, cta } = content.ending;
-  const { email, github, githubLabel, sns } = contacts;
+  const { email, github, githubLabel, links = [], sns } = contacts;
   return (
-    <div className="card">
+    <div className="card contact-card">
       <Field label="이메일" value={email} href={email ? `mailto:${email}` : undefined} />
       <Field label="깃허브" value={githubLabel || github} href={github || undefined} />
+      {links.map((l, i) => (
+        <Field key={i} label={l.label} value={l.text || l.url} href={l.url} />
+      ))}
       {sns.map((s, i) => (
         <Field key={i} label={s.label || 'SNS'} value={s.url} href={s.url} />
       ))}

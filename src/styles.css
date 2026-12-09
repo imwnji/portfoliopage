@@ -408,6 +408,10 @@ button {
   border-top: 0;
 }
 
+.contact-card .field {
+  grid-template-columns: 108px 1fr;
+}
+
 .field-label {
   font-size: 12px;
   color: var(--text-dim);

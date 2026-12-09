@@ -275,6 +275,13 @@
       "email": "onesahab114@gmail.com",
       "github": "https://github.com/imwnji",
       "githubLabel": "github.com/imwnji",
+      "links": [
+        {
+          "label": "조별 과제 결과물",
+          "text": "서촌 스탬프투어",
+          "url": "https://stamptour-cyan.vercel.app/"
+        }
+      ],
       "sns": []
     },
     "cta": {
