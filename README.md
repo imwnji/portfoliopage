@@ -32,7 +32,7 @@ npm run dev
 | `skills` | 2. 기술 스택 | `dialog`, `showLevels`(숙련도 표시 여부), `tools[]`: `name`, `abbr`(아이콘 대신 약자), `icon`, `level`(1~5), `description` / `available[]`: 사용 가능한 도구(같은 필드, 인벤토리 아래 칸에 표시) · 아이콘은 `public/images/icons/` |
 | `gallery` | 3. 대표 프로젝트 | `dialog`, `maps[]`: `title`, `subtitle`, `engine`, `badge`, `description`, `image`, `imageFit`, `link`(외부 주소 또는 `#id` → 상세 창), `linkLabel`, `detail` |
 | `quests` | 4. 활동 기록 | `dialog`, `logs[]`(`type`: 수상/활동/학습, `title`, `date`, `description`), `workStyle[]`, `nextQuests[]` |
-| `ending` | 5. 프로필 | `dialog`, `contacts`(`email`, `github`, `githubLabel`, `sns[]`), `cta`(메일 보내기 버튼) |
+| `ending` | 5. 프로필 | `contacts`(`email`, `github`, `githubLabel`, `sns[]`), `cta`(메일 보내기 버튼) |
 
 - 프로젝트 상세 창(`detail`)은 `question`(질문 제목), `blocks[]`(`text` / `image` / `steps`), `cta`(외부 링크 버튼)로 구성됩니다.
 - 3D 포털 개수는 프로젝트 수(3~4개)에 맞춰집니다.

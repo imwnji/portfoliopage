@@ -74,9 +74,11 @@ export function FlatView({ initialStage, registerNav }) {
                 <p className="stage-panel-theme">{st.theme}</p>
               </div>
             </div>
-            <div className="reveal">
-              <DialogBox speaker={st.speaker} color={st.color} text={dialogFor(st.id)} />
-            </div>
+            {st.speaker && (
+              <div className="reveal">
+                <DialogBox speaker={st.speaker} color={st.color} text={dialogFor(st.id)} />
+              </div>
+            )}
             <div className="reveal">
               <StageCards stage={i} />
             </div>
